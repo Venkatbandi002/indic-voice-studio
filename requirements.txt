@@ -1,0 +1,10 @@
+git+https://github.com/ai4bharat/IndicF5.git
+google-genai>=1,<3
+huggingface-hub>=0.25,<1
+httpx>=0.28,<1
+librosa==0.11.0
+onnxruntime-gpu==1.23.2
+python-dotenv>=1,<2
+scipy>=1.12,<1.16
+sounddevice>=0.5,<1
+soundfile>=0.12,<1
