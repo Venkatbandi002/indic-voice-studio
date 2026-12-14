@@ -1,12 +1,27 @@
 # Indic Voice Studio
 
-A Windows desktop voice studio for spoken Telugu. Talk to the assistant or turn a script into a WAV with the selected voice. The app uses an NVIDIA GPU for both speech models and saves voice presets and conversations locally.
+A local Windows voice studio for spoken Telugu. Talk to the assistant or turn a script into a WAV with the selected voice. The app uses an NVIDIA GPU for both speech models and saves voice presets and conversations locally.
 
-**Microphone → AI4Bharat IndicConformer (Telugu) → Gemini API → AI4Bharat IndicF5 → Windows audio output**
+**Microphone → AI4Bharat IndicConformer (Telugu) → selected LLM provider → AI4Bharat IndicF5 → audio output**
+
+## Windows desktop studio
+
+Install the desktop dependency into the same Python environment you use to launch the studio.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-desktop.txt
+.\launch.cmd
+```
+
+`launch.cmd` opens a standalone window using [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). The Python backend listens on a loopback address and serves the same interface and audio tools in either mode. The voice monitor's rotating dot sphere reacts to microphone input and speech playback. Allow microphone access when the desktop host prompts you. The app opens in your default browser if the desktop dependency or runtime is unavailable.
+
+In **LLM provider**, choose Gemini, OpenAI, OpenRouter, Anthropic Claude, or Groq. Put the provider key in the project's `.env` file and restart the launcher. Change **Model ID** and click **Save** to retain a model choice for each provider. Select only a provider you intend to send your current conversation context to. Audio and voice references stay on the computer, and the **Text to speech** workspace runs without a cloud key.
+
+The provider variables are `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, and `GROQ_API_KEY`. Run `launch.cmd --browser` for the browser version or `launch.cmd --tkinter` for the legacy interface.
 
 ## Quick start with an existing Indic installation
 
-1. Open PowerShell in the project folder. If `.env` is absent, run `Copy-Item .env.example .env`. Open `.env` in a text editor and set `GEMINI_API_KEY` to your [Google AI Studio API key](https://aistudio.google.com/apikey). Keep the key in that local file. Set `GEMINI_MODEL` if you use a different Gemini model.
+1. Open PowerShell in the project folder. If `.env` is absent, run `Copy-Item .env.example .env`. Open `.env` in a text editor and add your chosen provider's key. For Gemini, set `GEMINI_API_KEY` to your [Google AI Studio API key](https://aistudio.google.com/apikey). Keep keys in that local file.
 2. Point `HF_HOME` at the directory that contains your Hugging Face `hub` cache. Point `INDIC_ASR_CACHE` at the directory that contains `te/model.onnx` and `te/vocab.json`. The app also checks that directory's optional `runtime` folder for ONNX Runtime GPU. Forward slashes work in Windows paths in `.env`.
 
    ```dotenv
@@ -20,7 +35,7 @@ A Windows desktop voice studio for spoken Telugu. Talk to the assistant or turn 
    .\launch.cmd 'D:\Applications\Indic\.venv\Scripts\python.exe'
    ```
 
-4. Set up a reference recording in **Voice settings**, select a prompt template, then click **Start recording** and **Stop and send**. The app uses the default Windows microphone and playback device.
+4. Set up a reference recording with **New voice** or **Edit voice**, select a prompt template, then use the conversation recorder. Choose **Text to speech** for script generation and WAV export without an LLM call.
 
 For a starter voice, get `PAN_F_HAPPY_00001.wav` from the [IndicF5 example recordings](https://huggingface.co/ai4bharat/IndicF5/tree/main/prompts) and use the matching `ref_text` from the [IndicF5 usage example](https://huggingface.co/ai4bharat/IndicF5#-usage). Keep the downloaded WAV on your computer and select it in **Voice settings**. Hugging Face may require sign-in and acceptance of the model's access terms.
 
@@ -37,7 +52,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Set `GEMINI_API_KEY` and run `.\launch.cmd`. Each speech model loads on first use. Missing model files download from Hugging Face and are cached under `models/` by default. To check Telugu transcription independently of Gemini, run the following with a clear Telugu WAV.
+Run `.\launch.cmd`. The app starts loading a cached IndicF5 model in the background. Missing model files download on first use and are cached under `models/` by default. To check Telugu transcription independently of the LLM provider, run the following with a clear Telugu WAV.
 
 ```powershell
 & $studioPython -m indic_voice_studio.indic_asr 'D:\path\to\telugu.wav'
@@ -48,7 +63,7 @@ The command reports the ONNX Runtime execution provider. The app requires CUDA f
 ## Record and manage voice presets
 
 1. Click **New voice**, give the preset a name, and click **Record reference**. Use the mic level meter to spot clipping. Speak clearly in Telugu for 4–8 seconds, then click **Stop recording**. The recorder stops automatically after 15 seconds.
-2. IndicConformer fills the transcript field locally. Listen with **Play reference**. To remove unwanted audio, drag the waveform handles, click **Apply trim**, and transcribe the trimmed clip again.
+2. IndicConformer fills the transcript field locally. Listen with **Play reference**. To remove unwanted audio, adjust the start and end controls, click **Apply trim**, and transcribe the trimmed clip again.
 3. Correct the transcript to match the exact spoken words, then click **Save voice**. Choose a saved voice from **Voice preset** or use **Edit voice** to update it.
 4. To use an existing file, click **Choose WAV** and select a recording you have permission to use. Click **Transcribe Telugu** for a Telugu recording or enter the exact words yourself.
 
@@ -67,7 +82,7 @@ Choose a voice preset and open **Text to speech**. Enter your script and click *
 
 ## Data and model credits
 
-Speech recognition and synthesis run locally. Gemini receives the Telugu transcript, active prompt, and relevant conversation history. The app stores templates, the reference WAV path and its transcript, and chat history in `data/`. The Git ignore rules cover `.env`, `data/`, model caches, and common audio and model file extensions. `.env.example` shows the configuration fields.
+Speech recognition and synthesis run locally. The selected provider receives the transcript or typed message, active prompt, and relevant conversation history. The app stores provider and model selections, templates, reference WAV paths and transcripts, and chat history in `data/`. The Git ignore rules cover `.env`, `data/`, model caches, and common audio and model file extensions. `.env.example` shows the configuration fields.
 
 - [AI4Bharat IndicConformerASR](https://github.com/AI4Bharat/IndicConformerASR) and the [Telugu CTC ONNX export](https://huggingface.co/sulabhkatiyar/indicconformer-120m-onnx/tree/16f1697/te)
 - [AI4Bharat IndicF5](https://huggingface.co/ai4bharat/IndicF5)

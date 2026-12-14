@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Indic Voice Studio</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <header class="brand"><span class="brand-mark" aria-hidden="true">◉</span><span>Indic Voice Studio</span></header>
+    <nav aria-label="Workspace">
+      <button class="nav active" data-workspace="chat" aria-pressed="true">Conversation</button>
+      <button class="nav" data-workspace="speech" aria-pressed="false">Text to speech</button>
+    </nav>
+    <section class="stack side-section">
+      <label for="voice">Voice preset</label>
+      <select id="voice"></select>
+      <div class="row"><button id="edit-voice" class="subtle">Edit voice</button><button id="new-voice" class="subtle">New voice</button></div>
+    </section>
+    <section class="stack side-section" id="chat-settings">
+      <label for="template">Prompt template</label>
+      <select id="template"></select>
+      <div class="row"><button id="edit-prompt" class="subtle">Edit prompt</button><button id="new-prompt" class="subtle">New prompt</button></div>
+      <label for="session">Conversation</label>
+      <select id="session"></select>
+      <div class="row"><button id="new-chat" class="subtle">New chat</button><button id="delete-chat" class="subtle">Delete chat</button></div>
+    </section>
+    <section class="stack provider-panel">
+      <label for="provider">LLM provider</label>
+      <select id="provider"></select>
+      <label for="model">Model ID</label>
+      <div class="row"><input id="model" spellcheck="false" maxlength="200" aria-label="Model ID"><button id="save-model" class="subtle">Save</button></div>
+      <small id="provider-key"></small>
+    </section>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h1 id="heading">Conversation</h1>
+      <div id="connection" class="connection"><span></span> Local studio</div>
+    </header>
+    <div class="workbench">
+      <section class="monitor" aria-label="Audio monitor">
+        <div class="monitor-header"><span>Voice monitor</span><span id="monitor-voice"></span></div>
+        <div class="sphere-frame"><canvas id="sphere" aria-hidden="true"></canvas></div>
+        <div class="monitor-footer">
+          <div id="activity" class="activity" role="status">Starting studio</div>
+          <button id="stop-audio" class="subtle" disabled>Stop playback</button>
+        </div>
+      </section>
+      <section class="workspace" id="chat-page" aria-label="Conversation">
+        <header class="panel-header"><h2>Transcript</h2><button id="replay" class="subtle" disabled>Replay reply</button></header>
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+        <div class="composer">
+          <label for="message">Message</label>
+          <textarea id="message" rows="2" placeholder="Type a message or record in Telugu"></textarea>
+          <div class="row"><button id="record-chat" class="primary">Record message</button><button id="send" class="subtle">Send text</button></div>
+        </div>
+      </section>
+      <section class="workspace" id="speech-page" aria-label="Text to speech" hidden>
+        <header class="panel-header"><h2>Script</h2><small>Local IndicF5</small></header>
+        <textarea class="script" id="script" aria-label="Script" placeholder="Enter the text you want to speak"></textarea>
+        <div class="composer stack">
+          <canvas id="take-waveform" class="waveform" aria-label="Generated audio waveform" hidden></canvas>
+          <div class="row"><button id="generate" class="primary">Generate speech</button><button id="play-take" class="subtle" disabled>Play audio</button></div>
+          <a id="export" class="button subtle" href="/api/clip/script?download=1" download="speech.wav" hidden>Export WAV</a>
+        </div>
+      </section>
+    </div>
+    <p id="notice" class="notice" role="status"></p>
+  </main>
+
+  <dialog id="voice-dialog">
+    <header class="panel-header"><h2 id="voice-dialog-title">Voice preset</h2><button id="close-voice" class="subtle">Close</button></header>
+    <div class="dialog-body stack">
+      <label for="voice-name">Preset name</label><input id="voice-name" maxlength="40">
+      <div class="row">
+        <button id="record-reference" class="primary">Record reference</button>
+        <label for="reference-file" class="button subtle">Choose WAV</label>
+        <input type="file" id="reference-file" accept=".wav,audio/wav" class="hidden-input">
+        <button id="preview-reference" class="subtle">Play reference</button>
+      </div>
+      <canvas id="waveform" class="waveform" aria-hidden="true"></canvas>
+      <div class="trim-controls">
+        <label>Start <input id="trim-start" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <label>End <input id="trim-end" type="range" min="0" max="1" step="0.01" value="1"></label>
+        <button id="apply-trim" class="subtle">Apply trim</button>
+      </div>
+      <div class="row"><span id="reference-range"></span><meter id="mic-level" min="0" max="1" high="0.85" optimum="0.5" value="0" aria-label="Microphone level"></meter></div>
+      <label for="reference-text">Exact words spoken</label>
+      <textarea id="reference-text" rows="3"></textarea>
+      <p id="reference-status" class="notice" role="status"></p>
+      <div class="row"><button id="transcribe-reference" class="subtle">Transcribe Telugu</button><button id="save-voice" class="primary">Save voice</button></div>
+    </div>
+  </dialog>
+  <dialog id="prompt-dialog">
+    <header class="panel-header"><h2>Prompt template</h2><button id="close-prompt" class="subtle">Close</button></header>
+    <div class="dialog-body stack">
+      <label for="prompt-name">Name</label><input id="prompt-name" maxlength="40">
+      <label for="prompt-text">Instructions</label><textarea id="prompt-text" rows="6"></textarea>
+      <p id="prompt-status" class="notice" role="status"></p>
+      <button id="save-prompt" class="primary">Save template</button>
+    </div>
+  </dialog>
+</body>
+</html>
