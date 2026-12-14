@@ -1,6 +1,6 @@
 # Indic Voice Studio
 
-A Windows desktop voice assistant for spoken Telugu. The app uses an NVIDIA GPU for both speech models and saves conversations locally under the active prompt template.
+A Windows desktop voice studio for spoken Telugu. Talk to the assistant or turn a script into a WAV with the selected voice. The app uses an NVIDIA GPU for both speech models and saves voice presets and conversations locally.
 
 **Microphone → AI4Bharat IndicConformer (Telugu) → Gemini API → AI4Bharat IndicF5 → Windows audio output**
 
@@ -20,7 +20,7 @@ A Windows desktop voice assistant for spoken Telugu. The app uses an NVIDIA GPU 
    .\launch.cmd 'D:\Applications\Indic\.venv\Scripts\python.exe'
    ```
 
-4. Open **Voice settings**, choose a reference WAV you have permission to use, and enter the exact words spoken in it. Save the voice, select a prompt template, then click **Start recording** and **Stop and send**. The app uses the default Windows microphone and playback device.
+4. Set up a reference recording in **Voice settings**, select a prompt template, then click **Start recording** and **Stop and send**. The app uses the default Windows microphone and playback device.
 
 For a starter voice, get `PAN_F_HAPPY_00001.wav` from the [IndicF5 example recordings](https://huggingface.co/ai4bharat/IndicF5/tree/main/prompts) and use the matching `ref_text` from the [IndicF5 usage example](https://huggingface.co/ai4bharat/IndicF5#-usage). Keep the downloaded WAV on your computer and select it in **Voice settings**. Hugging Face may require sign-in and acceptance of the model's access terms.
 
@@ -45,12 +45,25 @@ Set `GEMINI_API_KEY` and run `.\launch.cmd`. Each speech model loads on first us
 
 The command reports the ONNX Runtime execution provider. The app requires CUDA for both speech models. For an existing Python environment, use `onnxruntime-gpu` in the environment or point `INDIC_ASR_CACHE` at a cache with the working GPU runtime. ONNX Runtime's CPU and GPU distributions share the same Python import name.
 
+## Record and manage voice presets
+
+1. Click **New voice**, give the preset a name, and click **Record reference**. Use the mic level meter to spot clipping. Speak clearly in Telugu for 4–8 seconds, then click **Stop recording**. The recorder stops automatically after 15 seconds.
+2. IndicConformer fills the transcript field locally. Listen with **Play reference**. To remove unwanted audio, drag the waveform handles, click **Apply trim**, and transcribe the trimmed clip again.
+3. Correct the transcript to match the exact spoken words, then click **Save voice**. Choose a saved voice from **Voice preset** or use **Edit voice** to update it.
+4. To use an existing file, click **Choose WAV** and select a recording you have permission to use. Click **Transcribe Telugu** for a Telugu recording or enter the exact words yourself.
+
+Recorded and trimmed WAVs are saved under `data/reference-audio/` when you save the preset. Reference transcription runs without a Gemini API key.
+
+## Generate and export speech
+
+Choose a voice preset and open **Text to speech**. Enter your script and click **Generate speech**. The result appears as a waveform and can be replayed or exported as a 24 kHz PCM WAV. Script synthesis runs locally without Gemini. When the model is already cached, the app starts loading IndicF5 in the background.
+
 ## Prompt templates and memory
 
 - **Assistant** is the single built-in template. **Copy prompt** opens its instructions as a starting point for a custom template.
 - **New prompt** opens an empty editor. Name your template and enter the assistant's instructions. Select a custom template and use **Edit prompt** to change it. Renaming a template preserves its saved conversations.
 - Each prompt template has its own saved conversations. Use **New chat** to start fresh, or choose an existing chat to resume it.
-- **Replay reply** synthesizes the previous reply with the selected voice. The app saves that reply before playback so a speech failure doesn't require another Gemini request.
+- **Replay reply** reuses the latest generated audio when the reply and voice match. If the audio is no longer in memory, it synthesizes the reply with the selected voice. The app saves the text before playback.
 
 ## Data and model credits
 

@@ -1,5 +1,6 @@
 import os
 import tkinter as tk
+from ctypes import windll
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -14,6 +15,7 @@ def main():
 
     from .app import VoiceStudio
 
+    windll.user32.SetProcessDPIAware()
     root = tk.Tk()
     VoiceStudio(root, root_dir / "data", os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     root.mainloop()
